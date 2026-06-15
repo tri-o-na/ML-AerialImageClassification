@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+models/*.pt
+models/*.pth
+deployment/model/*.pt
+deployment/model/*.pth
+
+# Dataset is too large for git - share via drive/cloud storage instead
+set 27/
+val 27/
