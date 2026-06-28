@@ -4,6 +4,7 @@ otherwise load_state_dict() will raise missing/unexpected key errors.
 """
 
 import torch.nn as nn
+from torchvision import models
 
 
 class SimpleCNN(nn.Module):
@@ -42,3 +43,19 @@ class SimpleCNN(nn.Module):
     def forward(self, x):
         x = self.features(x)
         return self.classifier(x)
+
+
+class EfficientNetB0Classifier(nn.Module):
+    """Transfer learning approach using pretrained EfficientNet-B0."""
+
+    def __init__(self, num_classes: int = 4):
+        super().__init__()
+
+        weights = models.EfficientNet_B0_Weights.DEFAULT
+        self.model = models.efficientnet_b0(weights=weights)
+
+        in_features = self.model.classifier[1].in_features
+        self.model.classifier[1] = nn.Linear(in_features, num_classes)
+
+    def forward(self, x):
+        return self.model(x)
