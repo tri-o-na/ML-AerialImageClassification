@@ -1,0 +1,13 @@
+EfficientNet-B0 Internal Validation Results
+==========================================
+
+               precision    recall  f1-score   support
+
+oil_gas_field     1.0000    1.0000    1.0000       145
+     oil_well     1.0000    1.0000    1.0000       129
+  solar_panel     1.0000    1.0000    1.0000       153
+ storage_tank     1.0000    1.0000    1.0000       133
+
+     accuracy                         1.0000       560
+    macro avg     1.0000    1.0000    1.0000       560
+ weighted avg     1.0000    1.0000    1.0000       560
