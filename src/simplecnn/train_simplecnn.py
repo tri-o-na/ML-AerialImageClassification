@@ -6,10 +6,10 @@ Usage:
 """
 
 import argparse
-import json
 import random
 import sys
 from pathlib import Path
+import csv
 
 import numpy as np
 import torch
@@ -184,6 +184,15 @@ def main():
     history = {"train_loss": [], "train_acc": [], "val_loss": [], "val_acc": []}
     best_val_acc = 0.0
     checkpoint_path = models_dir / "simplecnn_best.pt"
+    csv_path = reports_dir / "training_history.csv"
+
+    # Create CSV with header if it doesn't exist
+    if not csv_path.exists():
+        with open(csv_path, "w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["epoch", "train_loss", "train_acc", "val_loss", "val_acc"])
+        print(f"  Created training history CSV → {csv_path}")
+
 
     for epoch in range(1, args.epochs + 1):
         train_loss, train_acc = train_one_epoch(model, train_loader, criterion, optimizer, device)
@@ -194,6 +203,11 @@ def main():
         history["train_acc"].append(train_acc)
         history["val_loss"].append(val_loss)
         history["val_acc"].append(val_acc)
+
+        # Append row to CSV
+        with open(csv_path, "a", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow([epoch, train_loss, train_acc, val_loss, val_acc])
 
         print(f"Epoch {epoch:>3}/{args.epochs} | "
               f"train loss {train_loss:.4f}  acc {train_acc:.4f} | "
@@ -214,12 +228,15 @@ def main():
     print(f"Val accuracy : {final_acc:.4f}\n")
     print(classification_report(all_labels, all_preds, target_names=CLASSES))
 
-    # Save metrics to JSON
-    report_dict = classification_report(all_labels, all_preds, target_names=CLASSES, output_dict=True)
-    metrics_path = reports_dir / "metrics.json"
+    # Save metrics to TXT
+    report_str = classification_report(all_labels, all_preds, target_names=CLASSES)
+    metrics_path = reports_dir / "metrics.txt"
     with open(metrics_path, "w") as f:
-        json.dump(report_dict, f, indent=2)
-    print(f"  Saved metrics JSON      → {metrics_path}")
+        f.write(f"SimpleCNN — Final Validation Results\n")
+        f.write(f"{'='*40}\n")
+        f.write(f"Best Val Accuracy: {final_acc:.4f}\n\n")
+        f.write(report_str)
+    print(f"  Saved metrics TXT       → {metrics_path}")
 
     # Plots
     plot_curves(history, "simplecnn", reports_dir)

@@ -1,0 +1,14 @@
+SimpleCNN — Final Validation Results
+========================================
+Best Val Accuracy: 0.9982
+
+               precision    recall  f1-score   support
+
+oil_gas_field       0.99      1.00      1.00       145
+     oil_well       1.00      1.00      1.00       129
+  solar_panel       1.00      1.00      1.00       153
+ storage_tank       1.00      0.99      1.00       133
+
+     accuracy                           1.00       560
+    macro avg       1.00      1.00      1.00       560
+ weighted avg       1.00      1.00      1.00       560
