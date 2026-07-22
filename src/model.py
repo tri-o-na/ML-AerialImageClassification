@@ -61,6 +61,27 @@ class EfficientNetB0Classifier(nn.Module):
         return self.model(x)
 
 
+class ViTClassifier(nn.Module):
+    """Vision Transformer approach (Approach 4) using pretrained ViT-B/16.
+
+    Uses torchvision's vit_b_16 with ImageNet weights; the classification
+    head is replaced with a fresh Linear layer for our 4 classes. Expects
+    224x224 input (matches get_transforms default).
+    """
+
+    def __init__(self, num_classes: int = 4):
+        super().__init__()
+
+        weights = models.ViT_B_16_Weights.DEFAULT
+        self.model = models.vit_b_16(weights=weights)
+
+        in_features = self.model.heads.head.in_features
+        self.model.heads.head = nn.Linear(in_features, num_classes)
+
+    def forward(self, x):
+        return self.model(x)
+      
+      
 class ResNet18Classifier(nn.Module):
     """Transfer learning approach using pretrained ResNet-18 (Approach 2)."""
 
