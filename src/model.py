@@ -59,6 +59,22 @@ class EfficientNetB0Classifier(nn.Module):
 
     def forward(self, x):
         return self.model(x)
+
+
+class ResNet18Classifier(nn.Module):
+    """Transfer learning approach using pretrained ResNet-18 (Approach 2)."""
+
+    def __init__(self, num_classes: int = 4):
+        super().__init__()
+
+        weights = models.ResNet18_Weights.DEFAULT
+        self.model = models.resnet18(weights=weights)
+
+        in_features = self.model.fc.in_features
+        self.model.fc = nn.Linear(in_features, num_classes)
+
+    def forward(self, x):
+        return self.model(x)
     
 
 class RegularizedSimpleCNN(nn.Module):
