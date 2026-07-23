@@ -1,0 +1,10 @@
+               precision    recall  f1-score   support
+
+oil_gas_field     1.0000    1.0000    1.0000       100
+     oil_well     1.0000    1.0000    1.0000       100
+  solar_panel     1.0000    1.0000    1.0000       100
+ storage_tank     1.0000    1.0000    1.0000       100
+
+     accuracy                         1.0000       400
+    macro avg     1.0000    1.0000    1.0000       400
+ weighted avg     1.0000    1.0000    1.0000       400

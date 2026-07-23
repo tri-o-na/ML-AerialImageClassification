@@ -1,0 +1,14 @@
+Top-performing models
+=====================
+
+ResNet18
+Accuracy: 1.0000
+Macro F1-score: 1.0000
+
+EfficientNetB0
+Accuracy: 1.0000
+Macro F1-score: 1.0000
+
+ViT-B16
+Accuracy: 1.0000
+Macro F1-score: 1.0000
