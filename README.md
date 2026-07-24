@@ -1,63 +1,144 @@
-# CSC3109 ML Group Project — Team 27
+# CSC3109 Machine Learning Group Project - Team 27
 
-Aerial scene classification, 4 confusable categories:
-`oil_gas_field`, `oil_well`, `solar_panel`, `storage_tank`
+## Aerial Image Classification
 
-## Data
-- `set 27/` — 700 training images per class. Used for training + internal val split.
-- `val 27/` — 100 held-out images per class. **Do not use until final evaluation.**
+This project classifies aerial images into one of four infrastructure categories:
 
-## Structure
-- `src/` — shared code (dataset loading, transforms, models, training/eval utils)
-- `notebooks/` — EDA and experiment notebooks
-- `models/` — saved model checkpoints
-- `reports/` — figures, metrics, write-up assets
-- `docker/` — containerized inference service
+- `oil_gas_field`
+- `oil_well`
+- `solar_panel`
+- `storage_tank`
 
-## Setup
+The project compares multiple deep learning models and deploys the best-performing model through a Streamlit web application using Docker.
+
+---
+
+## Dataset
+
+The dataset consists of four aerial image classes.
+
+- `set 27/` — 700 training images per class (used for training and internal validation)
+- `val 27/` — 100 held-out images per class (used only for final evaluation)
+
+---
+
+## Project Structure
+
 ```
+.
+├── src/                 # Model training and evaluation code
+├── notebooks/           # EDA and experiments
+├── models/              # Saved checkpoints
+├── reports/             # Figures and evaluation outputs
+├── deployment/          # Streamlit application and Docker deployment
+└── README.md
+```
+
+---
+
+## Model Comparison
+
+Multiple image classification models were implemented and evaluated.
+
+The best-performing model was selected based on evaluation metrics and deployed for inference.
+
+Evaluation included:
+
+- Accuracy
+- Precision
+- Recall
+- F1-score
+- Confusion Matrix
+
+---
+
+## Deployment
+
+The deployment folder contains everything required to run the application.
+
+```
+deployment/
+├── app.py
+├── model_def.py
+├── Dockerfile
+├── requirements.txt
+├── style.css
+└── model/
+    └── efficientnet_best.pt
+```
+
+### Features
+
+- Upload aerial images
+- Predict image class
+- Display prediction confidence scores
+- Adjustable confidence threshold
+- Grad-CAM visualisation
+- Prediction probability chart
+- Responsive Streamlit interface
+
+---
+
+## Running Locally (Without Docker)
+
+```bash
+cd deployment
+
 python -m venv venv
+
+# Windows
 venv\Scripts\activate
+
+# macOS/Linux
+source venv/bin/activate
+
 pip install -r requirements.txt
+
+streamlit run app.py
 ```
 
-## Plan
-1. EDA (`notebooks/01_eda.ipynb`)
-2. Train/internal-val split of `set 27` (held-out `val 27` untouched)
-3. Implement >= 5 distinct approaches (one per team member)
-4. Evaluate each on `val 27` (accuracy, precision, recall, F1, confusion matrix)
-5. Deploy the best-performing model via Streamlit + Docker (see `deployment/`)
+Open:
 
-## Deployment (Streamlit + Docker)
-
-The `deployment/` folder contains everything needed to serve the best model:
-
-- `app.py` — Streamlit app: upload an image, get predicted class + confidence scores
-- `cnn_model_def.py` — model class definition (must match the architecture used to
-  produce the saved weights, same layers/names as in `src/model.py`)
-- `model/classes.json` — class name list (already filled in: oil_gas_field, oil_well,
-  solar_panel, storage_tank)
-- `model/cnn_model.pt` — **place the best model's saved weights here** (not yet present;
-  generate via `torch.save(model.state_dict(), "deployment/model/cnn_model.pt")`)
-- `requirements.txt`, `Dockerfile`
-
-### Run locally
 ```
-cd deployment
-pip install -r requirements.txt
-python -m streamlit run app.py
+http://localhost:8501
 ```
-Open http://localhost:8501
 
-### Run with Docker
-```
-cd deployment
-docker build -t cnn-classifier:1.0 .
-docker run -p 8501:8501 cnn-classifier:1.0
-```
-Open http://localhost:8501
+---
 
-### If the best model isn't `SimpleCNN`
-If transfer learning (ResNet/EfficientNet/ViT etc.) wins, replace `cnn_model_def.py`
-with that architecture's definition and update the import + `load_model()` in
-`app.py` accordingly (e.g. build the torchvision model and `load_state_dict()`).
+## Running with Docker
+
+From the deployment folder:
+
+```bash
+docker build -t team27-aerial-classifier .
+
+docker run --rm -p 8501:8501 team27-aerial-classifier
+```
+
+Open:
+
+```
+http://localhost:8501
+```
+
+---
+
+## Technologies Used
+
+- Python
+- PyTorch
+- TorchVision
+- Streamlit
+- Docker
+- Matplotlib
+- Pandas
+
+---
+
+## Team Workflow
+
+1. Perform exploratory data analysis (EDA).
+2. Train and validate multiple deep learning models.
+3. Compare model performance.
+4. Select the best-performing model.
+5. Deploy the model using Streamlit and Docker.
