@@ -44,8 +44,14 @@ def build_model(freeze_backbone: bool, num_classes: int = 4):
     return model
 
 
-def train_one_epoch(model, dataloader, criterion, optimizer, device):
-    model.train()
+def train_one_epoch(model, dataloader, criterion, optimizer, device, freeze_backbone=False):
+    # When the backbone is frozen, keep the whole model in eval() mode so
+    # BatchNorm running stats stop updating too (requires_grad=False alone
+    # only stops gradient updates to BN's affine weight/bias, not the
+    # running_mean/running_var buffers, which update from forward-pass
+    # batch statistics whenever the module is in train() mode). fc is a
+    # plain nn.Linear with no train/eval-dependent behavior, so this is safe.
+    model.eval() if freeze_backbone else model.train()
     total_loss, correct, total = 0.0, 0, 0
 
     for images, labels in dataloader:
@@ -97,7 +103,9 @@ def run_config(name, freeze_backbone, lr, num_epochs, train_loader, val_loader, 
     epoch_reached_99 = None
 
     for epoch in range(num_epochs):
-        train_loss, train_acc = train_one_epoch(model, train_loader, criterion, optimizer, device)
+        train_loss, train_acc = train_one_epoch(
+            model, train_loader, criterion, optimizer, device, freeze_backbone=freeze_backbone
+        )
         val_loss, val_acc = evaluate(model, val_loader, criterion, device)
 
         print(
